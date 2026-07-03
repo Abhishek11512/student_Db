@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang = 'en'>
+<head>
+        <meta charset = 'UTF-8'>
+        <title>My WebServer</title>
+    <style>
+        body {
+            font-family: 'Segoe Ui', Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 40px;
+            text-align: center;
+        }
+
+        .card {
+            background: white; 
+            padding: 25px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            max-width: 400px; 
+            margin: 0 auto;
+        }
+        li {
+            background: #e9ecef;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 6px;
+            list-style: none;
+            font-weight: bold;
+            color: #495057;
+        }
+    </style>
+</head>
+
+<body>
+    <div class = 'card'>
+        <h1>Welcome To My DataBase!!</h1>
+        <h2>Student Directory</h2>
+        <p>Type a name to save it, or click below to pull data!</p>
+
+        <div style="margin-bottom: 20px;">
+            <input type="text" 
+            id="newStudentInput" 
+            placeholder="Enter student name..." 
+            style="padding: 10px; 
+            width: 60%; 
+            border-radius: 4px; 
+            border: 1px solid #ccc;">
+            
+            <input type="number"
+            id="newAgeInput"
+            placeholder="Enter Age..."
+            style="padding: 5px;
+            width: 30%;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            margin: 5px;">
+
+            <button onclick="addStudentToPython()" 
+            style="background-color: #28a745; 
+            color: white; 
+            border: none; 
+            padding: 10px 15px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            margin: 5px;">Add</button>
+        </div>
+        
+        <button onclick="fetchDataFromPython()" style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Load Students</button>
+        
+        <ul id="displayList" style="padding: 0;"></ul>
+
+    </div>
+    <script>
+        // FUNCTION 1: Loads students from Python server
+        async function fetchDataFromPython() {
+            const response = await fetch('/api/students')
+            const data = await response.json();
+            const listElements = document.getElementById('displayList');
+            listElements.innerHTML = '';
+            data.forEach(student => {
+                const listItem = document.createElement('li');
+                listItem.textContent = `ID: ${student.id} | Name: ${student.name} | Age: ${student.age}`;
+                listElements.appendChild(listItem);
+            });
+        }
+
+        // FUNCTION 2: Sends a typed name back to Python server
+        async function addStudentToPython() {
+            const nameField = document.getElementById('newStudentInput');
+            const ageField = document.getElementById('newAgeInput');
+
+            const studentName = nameField.value.trim();
+            const studentAge = ageField.value.trim();
+            if (!studentName || !studentAge) {
+                return alert("Please fill in all fields!");
+            }
+
+            const response = await fetch('/api/students', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    name: studentName, 
+                    age: studentAge 
+                })
+            });
+
+            if (response.ok) {
+                nameField.value = "";
+                ageField.value = ""; // Clear text box automatically
+                fetchDataFromPython(); // Instantly refresh layout list!
+            } else {
+                alert("Error saving student record.");
+            }
+        }
+    </script>
+</body>
+</html>
